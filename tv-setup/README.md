@@ -2,7 +2,7 @@
 
 Runs from your laptop over Wi-Fi and sets up your TV in one go:
 faster menus, freed storage, bloatware switched off, a clean
-Projectivy home screen and dark wallpapers. Everything can be undone.
+FLauncher home screen (free, open source) and dark wallpapers. Everything can be undone.
 
 ## One-time on the TV (2 minutes)
 1. **Settings > Device Preferences > About** (or Settings > System > About)
@@ -19,8 +19,18 @@ You need Python installed (python.org; on Windows tick "Add to PATH").
 
 Type the TV's IP address, accept the "Allow debugging?" prompt on the TV,
 then answer Y/N to each step. The only thing you press on the TV is
-**Install** in the Play Store for Projectivy.
+**Install** in the Play Store for FLauncher.
 
 ## Undo
 `python tv_setup.py --undo` restores animation speeds and switches every
 app back on.
+
+## Finishing the look (in FLauncher's settings)
+- **Wallpaper > Custom**, then **Pictures > TV Wallpapers** and pick midnight, ember or aurora.
+- **Categories**: add sections like *Watch*, *Music*, *Tools* and delete the defaults.
+- **Applications**: press **+** to put an app in a section, or **(i) > Hide** to hide it.
+- If the Home button still opens the old screen: **Settings > Apps > See all apps >
+  Show system apps > Android TV Home > Disable**, then press Home and pick **FLauncher > Always**.
+  (Re-enable it the same way to undo.)
+
+Why FLauncher? Projectivy only allows your own wallpaper with a paid upgrade; FLauncher is free.

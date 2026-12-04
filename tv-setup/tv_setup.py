@@ -7,7 +7,7 @@ What it does (over your home Wi-Fi, using Google's official ADB tool):
   3. Makes menus snappier (animation speed 0.5x).
   4. Clears app caches to free storage.
   5. Lets you pick apps to switch off (bloatware) - fully reversible.
-  6. Opens Projectivy Launcher in the Play Store, waits for you to press
+  6. Opens FLauncher (free, open source) in the Play Store, waits for you to press
      Install, then sets it as your home screen.
   7. Copies 3 sleek dark wallpapers onto the TV.
 
@@ -36,7 +36,7 @@ BACKUP_FILE = os.path.join(HERE, "tv_backup.json")
 WALLPAPER_DIR = os.path.join(HERE, "wallpapers")
 TV_WALLPAPER_DIR = "/sdcard/Pictures/TV Wallpapers"
 
-PROJECTIVY_PKG = "com.spocky.projengmenu"
+LAUNCHER_PKG = "me.efesser.flauncher"  # FLauncher: free, custom wallpapers allowed
 ANIMATION_KEYS = [
     "window_animation_scale",
     "transition_animation_scale",
@@ -200,7 +200,7 @@ def list_packages(flag=""):
 
 def disable_bloat(backup):
     step("Switch off apps you don't use")
-    user_apps = [p for p in list_packages("-3 -e") if p != PROJECTIVY_PKG]
+    user_apps = [p for p in list_packages("-3 -e") if p != LAUNCHER_PKG]
     system_all = set(list_packages("-s -e"))
     extras = [p for p in SAFE_SYSTEM_EXTRAS if p in system_all]
     choices = user_apps + extras
@@ -240,30 +240,31 @@ def resolve(pkg, category):
 
 
 def install_launcher():
-    step("Sleek home screen: Projectivy Launcher")
-    if not installed(PROJECTIVY_PKG):
-        shell("am start -a android.intent.action.VIEW -d market://details?id=" + PROJECTIVY_PKG)
+    step("Sleek home screen: FLauncher")
+    if not installed(LAUNCHER_PKG):
+        shell("am start -a android.intent.action.VIEW -d market://details?id=" + LAUNCHER_PKG)
         say(">> The Play Store is open on your TV. Press INSTALL with the remote.")
         say("   Waiting (up to 5 minutes)...")
         for _ in range(100):
-            if installed(PROJECTIVY_PKG):
+            if installed(LAUNCHER_PKG):
                 break
             time.sleep(3)
         else:
             say("Not installed yet - skipping. Run the script again after installing.")
             return
         time.sleep(5)  # let the install finish settling
-    say("Projectivy is installed.")
+    say("FLauncher is installed.")
 
-    home = resolve(PROJECTIVY_PKG, "android.intent.category.HOME")
+    home = resolve(LAUNCHER_PKG, "android.intent.category.HOME")
     if home:
         out = shell("cmd package set-home-activity " + home)
         if "error" in out.lower() or "unknown" in out.lower():
-            say("Could not force it as default automatically - Projectivy will")
-            say("ask you itself; choose Projectivy and 'Always'.")
+            say("Could not set it as default automatically. Press Home on the")
+            say("remote and choose FLauncher > Always. If Home still opens the")
+            say("old screen: Settings > Apps > Show system apps > Android TV Home > Disable.")
         else:
             say("Set as your default home screen.")
-    start = home or resolve(PROJECTIVY_PKG, "android.intent.category.LEANBACK_LAUNCHER")
+    start = home or resolve(LAUNCHER_PKG, "android.intent.category.LEANBACK_LAUNCHER")
     if start:
         shell("am start -n " + start)
 
@@ -294,7 +295,7 @@ def undo():
         shell("pm enable " + pkg)
         say("  switched back on: " + pkg)
     save_backup({"animations": {}, "disabled": []})
-    say("All done. (Projectivy stays installed - uninstall it from Settings > Apps if you like.)")
+    say("All done. (FLauncher stays installed - uninstall it from Settings > Apps if you like.)")
 
 
 # ---------------------------------------------------------------- main
@@ -321,15 +322,17 @@ def main():
         clear_caches()
     if ask_yes("Choose apps to switch off?"):
         disable_bloat(backup)
-    if ask_yes("Install the sleek Projectivy home screen?"):
+    if ask_yes("Install the sleek FLauncher home screen?"):
         install_launcher()
     if ask_yes("Copy the dark wallpapers to the TV?"):
         push_wallpapers()
 
     step("Finished!")
-    say("Last 1-minute touch on the TV, inside Projectivy:")
-    say("  - Settings > Wallpaper > pick one from 'TV Wallpapers'")
-    say("  - Long-press apps to hide the ones you don't use")
+    say("Last few minutes on the TV, in FLauncher's settings (gear, top right):")
+    say("  - Wallpaper > Custom > Pictures > TV Wallpapers > pick one")
+    say("  - Applications > (i) > Hide for apps you don't use")
+    say("  - Categories > Add Category (e.g. Watch, Music, Tools), then")
+    say("    Applications > (+) to put each app in a section")
     say("Restart the TV once to apply everything.")
     say("To undo: python tv_setup.py --undo")
 
