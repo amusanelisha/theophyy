@@ -1,2 +1,3 @@
 platform-tools/
 tv_backup.json
+__pycache__/
